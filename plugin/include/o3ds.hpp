@@ -39,6 +39,9 @@ namespace t3d::o3ds
     // Game thread: the device heap really has the extra MiB (else the
     // right-eye buffers must not be reserved).
     bool    GameMemoryOk();
+    // Any thread: the game's device heap free bytes and largest free block
+    // (read-only walk; false if the heap could not be read).
+    bool    DeviceHeapFree(u32 &freeBytes, u32 &largest);
     // Why the right-eye buffers are not reserved (2DS, SD opt-out file,
     // failed patch), or nullptr.
     const char *NoStereoReason();

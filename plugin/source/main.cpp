@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "extmem.hpp"
 #include "features.hpp"
 #include "game_layout.hpp"
 #include "hooks.hpp"
@@ -17,22 +18,27 @@
 #include "stereo_present.hpp"
 #include "ui_theme.hpp"
 #include "version_check.hpp"
+#include "map_mem.hpp"
+#include "sort.hpp"
+#include "stack_size.hpp"
 #ifndef T3D_O3DS
 #include "n3ds_memory.hpp"
 #endif
 
 #ifdef T3D_O3DS
 #ifdef T3D_TEST_SIM_LUMA_CHARGE
-#define T3D_VERSION_STR "0.7.0-TEST-EMULATOR-ONLY"   // never put this build on a console
+#define T3D_VERSION_STR "0.8.0-TEST-EMULATOR-ONLY"   // never put this build on a console
+#elif defined(T3D_TEST_EXHEADER_FILE)
+#define T3D_VERSION_STR "0.8.0-TEST-EMULATOR-ONLY"   // exheader from an SD file, not Luma's loader
 #else
-#define T3D_VERSION_STR "0.7.0"
+#define T3D_VERSION_STR "0.8.0"
 #endif
 #define T3D_NAME        "Terraria 3D mod v" T3D_VERSION_STR " (Old 3DS)"
 #else
 #ifdef T3D_TEST_SIM_N3DS_CHARGE
-#define T3D_VERSION_STR "0.5.6-TEST-EMULATOR-ONLY"   // never put this build on a console
+#define T3D_VERSION_STR "0.5.7-TEST-EMULATOR-ONLY"   // never put this build on a console
 #else
-#define T3D_VERSION_STR "0.5.6"
+#define T3D_VERSION_STR "0.5.7"
 #endif
 #define T3D_NAME        "Terraria 3D mod v" T3D_VERSION_STR
 #endif
@@ -67,14 +73,18 @@ namespace CTRPluginFramework
             t3d::perf_fixes::Install();
             t3d::perf::probes::Install();
             t3d::inventory_tap::Install();
+            t3d::sorting::Install();       // after inventory_tap (uses its grid hook)
+            t3d::stacks::Install();
 #ifdef T3D_O3DS
             t3d::o3ds::Install();
             t3d::o3ds::InstallPanicHooks();
             // Before the game allocates anything: what Luma left us.
             t3d::perf::LogNow("boot " + t3d::o3ds::MemLine());
+            t3d::perf::LogNow("boot " + t3d::o3ds::extmem::BootLine());
 #else
             t3d::n3ds::InstallPanicHooks();
 #endif
+            t3d::mapmem::Install();
         }
     }
 
@@ -85,12 +95,13 @@ namespace CTRPluginFramework
     // called once its entry is disabled).
     // ---------------------------------------------------------------------
     static void NoOp(MenuEntry *) {}
+    static void SortMenuFunc(MenuEntry *) { t3d::sorting::RequestSort(); }
 
     static MenuEntry *e_stereo, *e_perLayer, *e_invert, *e_stereoDebug, *e_fps, *e_slider, *e_perfLog;
-    static MenuEntry *e_invTap, *e_invHint;
+    static MenuEntry *e_invTap, *e_invHint, *e_mapMem, *e_sort, *e_sortHot, *e_stacks;
     static MenuEntry *e_snapPx, *e_edgeFill, *e_bgCull, *e_bgViewport, *e_bgMerge, *e_bgFastLight, *e_noCatchUp;
 #ifdef T3D_O3DS
-    static MenuEntry *e_lock;
+    static MenuEntry *e_lock, *e_extMem;
     static bool s_lastPerLayer = false, s_lastStereoOn = false, s_lastNoCatchUp = false;
     static int  s_lastLock = -1;
     static u32  s_memSeq = 0;
@@ -102,6 +113,8 @@ namespace CTRPluginFramework
     {
         if (e_lock)
             e_lock->Name() = "30 fps lock: " + t3d::o3ds::LockStatus();
+        if (e_extMem)
+            e_extMem->Name() = "Extended memory: " + t3d::o3ds::extmem::Status();
         if (e_noCatchUp)
             e_noCatchUp->Name() = t3d::o3ds::LockMode() != t3d::o3ds::kLockOff
                                 ? "No catch-up (only with the 30 fps lock Off)"
@@ -176,6 +189,14 @@ namespace CTRPluginFramework
         t3d::inventory_tap::SetEnabled(e_invTap->IsActivated());
         t3d::inventory_tap::SetHintEnabled(e_invHint->IsActivated());
         t3d::inventory_tap::FlushLog();   // tap action lines queued on the game thread
+        t3d::mapmem::SetReleaseEnabled(e_mapMem->IsActivated());
+        t3d::sorting::SetHotkeyEnabled(e_sortHot->IsActivated());
+        t3d::stacks::SetEnabled(e_stacks->IsActivated());
+        t3d::stacks::FlushLog();
+        e_stacks->Name() = "Bigger stacks (9999): " + t3d::stacks::Status();
+        e_sort->Name() = "Sort inventory / chest: " + t3d::sorting::Status();
+        t3d::mapmem::FlushEvents();
+        e_mapMem->Name() = "Free world map memory when closed: " + t3d::mapmem::Status();
 
         if (e_perfLog->IsActivated())
         {
@@ -309,6 +330,38 @@ namespace CTRPluginFramework
             o::SetLockMode(choice);
         RefreshO3dsNames();
     }
+
+    // Plugin thread, game paused. Writes (or removes) the exheader.bin that
+    // makes Luma start Terraria in a bigger Old 3DS memory mode.
+    static void ExtMemMenuFunc(MenuEntry *)
+    {
+        namespace x = t3d::o3ds::extmem;
+        Keyboard kb("Extended memory. Now: " + x::Status() + "\n\n"
+                    "More game memory: fewer out-of-memory crashes.\n"
+                    "The console soft-reboots when Terraria starts\n"
+                    "and when you quit (like Smash on Old 3DS).\n"
+                    "Needs Luma \"Enable game patching\".\n"
+                    "TEST: save before pressing HOME. HOME has less\n"
+                    "memory, and may force a reboot.",
+                    { "80 MB mode", "72 MB mode (gentler)", "Off (stock 64 MB)" });
+        const int choice = kb.Open();
+        if (choice >= 0 && choice < 3)
+        {
+            std::string err;
+            const bool ok = choice == 0 ? x::Enable(x::kMode80, err)
+                          : choice == 1 ? x::Enable(x::kMode72, err)
+                          : x::Disable(err);
+            if (ok)
+                MessageBox("Extended memory",
+                           std::string(choice == 2 ? "Switched off." : "Saved.") +
+                           " Save, then close Terraria (HOME, then Close)\nand start it again.\n\n"
+                           "If Terraria ever fails to start, delete\n"
+                           "SD:/luma/titles/000400000016A900/exheader.bin")();
+            else
+                MessageBox("Extended memory", "Not done: " + err)();
+        }
+        RefreshO3dsNames();
+    }
 #endif
 
     static void DepthStrengthMenuFunc(MenuEntry *)
@@ -385,6 +438,7 @@ namespace CTRPluginFramework
 #ifdef T3D_O3DS
         msg += "30 fps lock: " + o3ds::LockStatus() + "\n";
         msg += o3ds::MemLine().substr(4, 70) + "\n";
+        msg += "Extended memory: " + o3ds::extmem::Status() + "\n";
 #endif
         msg += std::string("Log: ") + perf::LogPath();
         MessageBox(T3D_NAME, msg)();
@@ -394,11 +448,11 @@ namespace CTRPluginFramework
     int main(void)
     {
 #ifdef T3D_O3DS
-        PluginMenu *menu = new PluginMenu("Terraria 3D mod (Old 3DS)", 0, 7, 0,
+        PluginMenu *menu = new PluginMenu("Terraria 3D mod (Old 3DS)", 0, 8, 0,
             "Terraria 3D mod v" T3D_VERSION_STR " for Old 3DS\n"
             "Stereo 3D, 30 fps lock, 2x zoom, cheats and creative\nmode for Terraria 3DS USA v5.6.0.");
 #else
-        PluginMenu *menu = new PluginMenu("Terraria 3D mod", 0, 5, 4,
+        PluginMenu *menu = new PluginMenu("Terraria 3D mod", 0, 5, 7,
             "Terraria 3D mod v" T3D_VERSION_STR "\n"
             "Stereo 3D, 2x zoom, cheats and creative mode\nfor Terraria 3DS USA v5.6.0.");
 #endif
@@ -429,6 +483,24 @@ namespace CTRPluginFramework
 
         menu->Append(new MenuEntry(T3D_NAME, nullptr, StatusMenuFunc,
                                    "Plugin status, game version check and performance."));
+#ifdef T3D_O3DS
+        // v0.8.0: the 80/72 MB "Extended memory" entry is out of the menu:
+        // the mode-change reboot crashed the kernel (process ns) on Matt's
+        // Old 3DS even with the plugin loader off (crashdumps/o3ds-v080-test1).
+        (void)ExtMemMenuFunc;
+#endif
+        // v0.8.0 (Old 3DS) / v0.5.7 (New 3DS): world map memory release + guard.
+        menu->Append(e_mapMem = new MenuEntry("Free world map memory when closed", NoOp,
+                                              "When memory is low, gives the world map's memory\n"
+                                              "(0.9 MB, up to 2.7 MB on Expanded worlds) back to the\n"
+                                              "game while the map is closed; it redraws when you open\n"
+                                              "it again. Old 3DS: always. New 3DS: only when needed.\n"
+                                              "The map no longer crashes the game for lack of memory:\n"
+                                              "when memory is short it stays partly drawn."));
+        e_mapMem->Enable();
+#ifdef T3D_O3DS
+        RefreshO3dsNames();
+#endif
 
         // ---- Stereo 3D ----
         MenuFolder *stereo = new MenuFolder("Stereo 3D");
@@ -507,6 +579,23 @@ namespace CTRPluginFramework
                                                "there\" when you carry an item to another inventory tab.\n"
                                                "Off = no note. Tap to move works either way."));
         e_invHint->Enable();
+        menu->Append(e_sort = new MenuEntry("Sort inventory / chest", nullptr, SortMenuFunc,
+                                            "Merges stacks and sorts by type: weapons, tools, armor,\n"
+                                            "accessories, ammo, blocks, potions, materials. Inventory:\n"
+                                            "the 40 slots below the hotbar (hotbar, coins and ammo\n"
+                                            "stay). Chest: all slots. Hotkey: A + D-pad Down with the\n"
+                                            "inventory or a chest open."));
+        menu->Append(e_sortHot = new MenuEntry("Sort hotkey (A + D-pad Down)", NoOp,
+                                               "In the inventory or a chest, hold A + D-pad Down (either\n"
+                                               "order) to sort. An item A picked up goes back first."));
+        e_sortHot->Enable();
+        menu->Append(e_stacks = new MenuEntry("Bigger stacks (9999)", NoOp,
+                                              "Everything that stacks goes up to 9999 (PC 1.4 style).\n"
+                                              "Coins stay at 100 so they still turn into the next coin.\n"
+                                              "Applies to items made from now on: return to the title\n"
+                                              "and reload the world to update everything. Saves stay\n"
+                                              "readable without the mod."));
+        e_stacks->Enable();
 
         // ---- Zoom, cheats, creative ----
         t3d::features::BuildMenu(*menu);

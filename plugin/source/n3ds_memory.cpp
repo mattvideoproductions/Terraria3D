@@ -183,6 +183,14 @@ namespace t3d::n3ds
         perf::Log(std::string("panic log hooks: break ") + hook::ResultString(a) + ", fatal " + hook::ResultString(b));
     }
 
+    bool DeviceHeapFree(u32 &freeBytes, u32 &largest)
+    {
+        const HeapStat d = DeviceHeap();
+        freeBytes = d.freeBytes;
+        largest = d.largest;
+        return d.ok;
+    }
+
     std::string MemLine()
     {
         const HeapStat m = MainHeap(), d = DeviceHeap();

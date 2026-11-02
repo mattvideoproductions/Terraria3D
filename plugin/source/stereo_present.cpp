@@ -16,6 +16,7 @@ extern "C" {
 #include "features.hpp"
 #include "perf.hpp"
 #include "ui_theme.hpp"
+#include "map_mem.hpp"
 #ifdef T3D_O3DS
 #include "o3ds.hpp"
 #endif
@@ -191,6 +192,7 @@ namespace t3d::stereo::present
             perf::FrameStart();
             features::OnFrame();
             ui_theme::Tick();
+            mapmem::OnFrame();
             s_frameStereo = false;
             const float slider = stereo_get_slider();
 

@@ -25,5 +25,7 @@ namespace t3d::n3ds
     // "mem game main free 12.3M (min 11.9M) largest 11.0M of 33.8M, dev ..."
     // Plugin thread (walks the game's heap free lists, read only).
     std::string MemLine();
+    // Any thread: the device heap's free bytes and largest free block.
+    bool    DeviceHeapFree(u32 &freeBytes, u32 &largest);
 }
 #endif

@@ -1,4 +1,4 @@
-# Terraria 3D (v0.5.6 New 3DS, v0.7.0 Old 3DS)
+# Terraria 3D (v0.5.7 New 3DS, v0.8.0 Old 3DS)
 
 A Luma3DS 3GX plugin that adds real per-layer stereoscopic 3D to Terraria on the
 Nintendo 3DS. There are two builds: one for the New 3DS and one for the Old 3DS.
@@ -11,8 +11,8 @@ Nintendo 3DS. There are two builds: one for the New 3DS and one for the Old 3DS.
 
 | Your console | Download | Install guide |
 |---|---|---|
-| **New 3DS**, New 3DS XL, New 2DS XL | **[Terraria 3D v0.5.6](https://github.com/mattvideoproductions/Terraria3D/releases/latest)** (`Terraria3D.3gx`) | [INSTALL.md](INSTALL.md) |
-| **Old 3DS**, 3DS XL, 2DS (the originals) | **[Terraria 3D v0.7.0 for Old 3DS](https://github.com/mattvideoproductions/Terraria3D/releases/tag/o3ds-v0.7.0)** (`Terraria3D-Old3DS-v0.7.0.zip`) | [INSTALL_OLD_3DS.md](INSTALL_OLD_3DS.md) |
+| **New 3DS**, New 3DS XL, New 2DS XL | **[Terraria 3D v0.5.7](https://github.com/mattvideoproductions/Terraria3D/releases/latest)** (`Terraria3D.3gx`) | [INSTALL.md](INSTALL.md) |
+| **Old 3DS**, 3DS XL, 2DS (the originals) | **[Terraria 3D v0.8.0 for Old 3DS](https://github.com/mattvideoproductions/Terraria3D/releases/tag/o3ds-v0.8.0)** (`Terraria3D-Old3DS-v0.8.0.zip`) | [INSTALL_OLD_3DS.md](INSTALL_OLD_3DS.md) |
 
 Not sure which you have? A New 3DS has a small C-stick nub above the ABXY buttons and ZL / ZR buttons on the back. If yours doesn't, it's an Old 3DS. Use only one of the two files: both go in the same folder with the same name.
 
@@ -28,6 +28,11 @@ The Old 3DS build has real layered 3D too, in a lighter form (4 depth layers), p
 - Optional fake-OLED colour booster
 - Tap to move items (Vita style) in the inventory and chests, including across tabs
 - "Held item hint" toggle: the on-screen note shown while an item is carried to another tab (on by default)
+- **Sort inventory and chests** (new): hold A + D-pad Down with the inventory or a chest open. Stacks merge, then items sort by type. The hotbar, coins and ammo stay put
+- **Bigger stacks** (new): everything stackable goes up to 9999, like PC 1.4. Coins stay at 100
+- **World map memory fix** (new): the map can no longer crash the game for lack of memory
+
+Sorting, bigger stacks and the map fix are in both builds.
 
 ## Controls
 
@@ -42,6 +47,7 @@ The Old 3DS build has real layered 3D too, in a lighter form (4 depth layers), p
 - **Inventory and chests**: tap to move items (tap a stack, then tap a slot to place, swap
   or merge; works across the chest / inventory tabs)
 - **L + R**: 2x zoom; **SELECT**: mod menu; **L + R + Y**: cheat console
+- **A + D-pad Down** (inventory or chest open): sort
 
 ## Requirements
 

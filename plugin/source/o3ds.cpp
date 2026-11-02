@@ -376,14 +376,20 @@ namespace t3d::o3ds
         // 1 MiB atlas page into the device heap, which has ~1.3 MiB spare.
         constexpr u32 kDevSizeInsnAddr = 0x00108AA8;
         constexpr u32 kDevSizeInsnOrig = 0xE3A0477A;    // mov r4, #0x1E80000
-        constexpr u32 kDevSizeInsnNew  = 0xE3A0477E;    // mov r4, #0x1F80000 (+1 MiB)
-        constexpr u32 kDevSizeNew      = 0x1F80000;
+        // v0.8.0: ARM immediate = imm8 << 18 (rotate field 7), so one imm8
+        // step is 256 KiB. Extended memory (80/72 MB mode, extmem.cpp) gives
+        // the device heap another 4 MiB, where the crashes happen; main
+        // takes the rest of the extra memory by itself (APPMEMALLOC - device).
+        constexpr u32 kDevSizeBase     = 0x1E80000;
+        constexpr u32 kDevInsnBase     = 0xE3A04700;    // mov r4, #(imm8 << 18); imm8 0x7A = stock
+        constexpr u32 kExtMemMinRegion = 72u << 20;     // application region of mode 4 (72 MB) and up
         // Game heap table (0x633DB0): +0x08 main ExpHeap*, +0x14 device ExpHeap*.
         constexpr u32 kHeapTable       = 0x00633DB0;
         constexpr u32 kExpMagic        = 0x45585048;    // "HPXE" at +0x18
         constexpr u16 kFreeMagic       = 0x4652;        // free block "RF"
 
-        bool s_memPatched = false;
+        bool s_memPatched = false;                      // the stereo +1 MiB is in place
+        u32  s_devSize = kDevSizeBase;                  // device heap size chosen by PatchGameMemory
         const char *s_noStereoReason = nullptr;
         // Present on the SD card = no 3D, the game keeps its whole memory.
         constexpr const char *kNo3dFile = "/luma/plugins/000400000016A900/t3d_no3d.txt";
@@ -580,18 +586,35 @@ namespace t3d::o3ds
         u8 not2ds = 1;
         const bool is2ds = R_SUCCEEDED(CFGU_GetModelNintendo2DS(&not2ds)) && not2ds == 0;
         const bool optOut = File::Exists(kNo3dFile) == 1;
+        // v0.8.0: in the 80 / 72 MB modes the device heap gets 4 MiB more.
+        const bool ext = static_cast<u32>(osGetMemRegionSize(MEMREGION_APPLICATION)) >= kExtMemMinRegion;
         if (is2ds || optOut)
         {
             s_noStereoReason = is2ds ? "off: 2DS (no 3D screen)" : "off: t3d_no3d.txt on SD";
+            bool extPatched = false;
+            if (ext)
+            {
+                s_devSize = kDevSizeBase + (4u << 20);
+                extPatched = mem::Replace32(kDevSizeInsnAddr, kDevSizeInsnOrig, kDevInsnBase | (0x7A + 4 * 4));
+                if (!extPatched)
+                    s_devSize = kDevSizeBase;
+            }
             perf::LogNow(std::string("o3ds memory: ") + (is2ds ? "2DS" : "t3d_no3d.txt found") +
-                         ": no right-eye buffers, game heaps left stock; " +
+                         ": no right-eye buffers, game heaps " + (ext ? (extPatched ? "stock except device +4 MiB (extended memory)"
+                                                                                    : "stock (extended memory device +4 MiB patch FAILED)")
+                                                                      : "left stock") + "; " +
                          Utils::Format("CTRPF heap %luK -> %luK%s", s_ctrpfHeapOld / 1024, s_ctrpfHeapNew / 1024,
                                        s_ctrpfHeapShrunk ? "" : " (NOT shrunk)"));
             return false;
         }
-        s_memPatched = mem::Replace32(kDevSizeInsnAddr, kDevSizeInsnOrig, kDevSizeInsnNew);
+        const u32 extraMiB = 1 + (ext ? 4 : 0);
+        s_devSize = kDevSizeBase + (extraMiB << 20);
+        s_memPatched = mem::Replace32(kDevSizeInsnAddr, kDevSizeInsnOrig, kDevInsnBase | (0x7A + 4 * extraMiB));
         if (!s_memPatched)
+        {
+            s_devSize = kDevSizeBase;
             s_noStereoReason = "off: memory patch failed";
+        }
 #ifdef T3D_TEST_SIM_LUMA_CHARGE
         // EMULATOR TEST BUILDS ONLY (make o3ds T3D_EXTRA=-DT3D_TEST_SIM_LUMA_CHARGE).
         // Azahar does not charge the plugin block to the game; Luma does.
@@ -605,7 +628,8 @@ namespace t3d::o3ds
 #endif
         perf::LogNow(Utils::Format("o3ds memory: CTRPF heap %luK -> %luK%s, search engine off; game device heap %s",
                                    s_ctrpfHeapOld / 1024, s_ctrpfHeapNew / 1024, s_ctrpfHeapShrunk ? "" : " (NOT shrunk)",
-                                   s_memPatched ? "+1 MiB (main heap -1 MiB) for the right-eye VRAM"
+                                   s_memPatched ? (ext ? "+5 MiB (extended memory: +1 MiB for the right-eye VRAM, +4 MiB for the game)"
+                                                       : "+1 MiB (main heap -1 MiB) for the right-eye VRAM")
                                                 : "patch FAILED: right-eye buffers will not be reserved"));
         return s_memPatched;
     }
@@ -677,6 +701,14 @@ namespace t3d::o3ds
                              ua.ok && ub.ok && fa.ok && fb.ok ? "" : " ?");
     }
 
+    bool DeviceHeapFree(u32 &freeBytes, u32 &largest)
+    {
+        const HeapStat d = WalkHeap(DeviceHeapObj());
+        freeBytes = d.freeBytes;
+        largest = d.largest;
+        return d.ok;
+    }
+
     bool GameMemoryOk()
     {
         if (!s_memPatched)
@@ -685,7 +717,7 @@ namespace t3d::o3ds
         if (dev < 0x08000000 || dev >= 0x10000000 || Rd<u32>(dev + 0x18) != kExpMagic)
             return false;
         const u32 size = Rd<u32>(dev + 0x34) - Rd<u32>(dev + 0x30);
-        return size + 0x1000 >= kDevSizeNew;
+        return size + 0x1000 >= s_devSize;
     }
 
     void InstallPanicHooks()

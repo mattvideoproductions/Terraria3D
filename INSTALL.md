@@ -1,4 +1,4 @@
-# Terraria 3D mod v0.5.6: install guide
+# Terraria 3D mod v0.5.7: install guide
 
 Terraria 3D is a Luma3DS plugin (a `.3gx` file) that adds real stereoscopic 3D to
 Terraria on the Nintendo 3DS. This guide takes about five minutes.
@@ -15,6 +15,9 @@ The mod contains no game files. You need your own legally owned copy of Terraria
 - A cheat console (L + R + Y) and a Creative mode menu: Godmode, Fullbright,
   Instant mining, Long reach, Flight (experimental) and more.
 - "Colour booster (fake OLED)": Normal, OLED (deep blacks) or OLED vivid.
+- **New in v0.5.7:** sort the inventory or a chest (hold A + D-pad Down), bigger stacks
+  (everything stackable up to 9999, coins stay 100), and a world map memory fix: the map
+  can no longer crash the game for lack of memory. OLED modes are 18% gentler.
 
 ## Requirements
 
@@ -56,6 +59,8 @@ notice and applies no patches, so nothing is broken, but nothing works either.
 - **Inventory and chests**: tap to move items (tap a stack, then tap a slot to place, swap
   or merge; works across the chest / inventory tabs)
 - **L + R**: 2x zoom; **SELECT**: mod menu; **L + R + Y**: cheat console
+- **A + D-pad Down** with the inventory or a chest open (either order): sort it. An item A
+  picked up is put back first
 
 ## Using the menu
 
@@ -70,6 +75,10 @@ notice and applies no patches, so nothing is broken, but nothing works either.
 - **Cheats**: cheat console hotkey (L + R + Y) or open it from the menu.
 - **Creative mode**: toggles for godmode, no spawns, fullbright, infinite items, and more.
 - **Performance**: FPS display, 3D slider value, and the performance log.
+- **Sort inventory / chest**, **Sort hotkey**, **Bigger stacks (9999)** and **Free world map
+  memory when closed** (New 3DS: only when memory runs low, so the map opens instantly).
+  Bigger stacks apply to items made from then on; return to the title and reload to
+  update everything. Saves stay readable without the mod.
 
 ## Updating
 

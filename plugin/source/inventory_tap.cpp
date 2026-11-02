@@ -458,9 +458,12 @@ namespace t3d::inventory_tap
                 Set(s_selfDrop, grid, src);
         }
 
-        void Hooked_GridUpdate(void *grid, float dt)
+        GridObserver s_observer = nullptr;
+        void (*s_pollCallback)() = nullptr;
+
+        // The tap logic of the grid's Update, after the original ran.
+        void TapUpdate(void *grid)
         {
-            hook::FunctionHook::CallOriginal<void>(grid, dt);
             Age(s_tap);
             Age(s_release);
             Age(s_selfDrop);
@@ -556,6 +559,16 @@ namespace t3d::inventory_tap
                 ClearCarry();
             }
         }
+
+        void Hooked_GridUpdate(void *grid, float dt)
+        {
+            hook::FunctionHook::CallOriginal<void>(grid, dt);
+            TapUpdate(grid);
+            // After the tap handling, so a sort never runs between a recorded
+            // tap and the action it triggers (sort.cpp, notes/sorting.md).
+            if (s_observer && grid)
+                s_observer(grid);
+        }
     }
 
     void Install()
@@ -599,7 +612,13 @@ namespace t3d::inventory_tap
             perf::Log("inv tap: " + std::to_string(s_logDropped) + " log lines dropped (queue full)");
             s_logDropped = 0;
         }
+        if (s_pollCallback)
+            s_pollCallback();
     }
+
+    void SetGridObserver(GridObserver fn) { s_observer = fn; }
+    void SetPollCallback(void (*fn)()) { s_pollCallback = fn; }
+    bool CarryActive() { return s_carryGrid != nullptr || s_pending; }
 
     void SetEnabled(bool on) { s_enabled = on; }
     bool Enabled()           { return s_enabled; }

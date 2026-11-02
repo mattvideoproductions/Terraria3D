@@ -1268,8 +1268,10 @@ namespace t3d::features
         {
             if (mode == 0)
                 return static_cast<u8>(i);
-            const float black = mode == 1 ? 0.05f : 0.08f;   // crushed to true black below this
-            const float s     = mode == 1 ? 0.35f : 0.65f;   // S-curve strength
+            // v0.8.0: both modes 18% gentler (Matt: a bit strong).
+            constexpr float kIntensity = 0.82f;
+            const float black = (mode == 1 ? 0.05f : 0.08f) * kIntensity;   // crushed to true black below this
+            const float s     = (mode == 1 ? 0.35f : 0.65f) * kIntensity;   // S-curve strength
             float x = (i / 255.0f - black) / (1.0f - black);
             x = x < 0.0f ? 0.0f : x > 1.0f ? 1.0f : x;
             const float smooth = x * x * (3.0f - 2.0f * x);

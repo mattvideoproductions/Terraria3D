@@ -1,4 +1,4 @@
-# Terraria 3D mod v0.7.0 for Old 3DS: install guide
+# Terraria 3D mod v0.8.0 for Old 3DS: install guide
 
 This is the **Old 3DS** build of Terraria 3D. It is for the Old 3DS, Old 3DS XL and 2DS.
 On a New 3DS or New 2DS XL, use the [regular build](README.md#which-file-do-i-need) instead.
@@ -6,7 +6,19 @@ On a New 3DS or New 2DS XL, use the [regular build](README.md#which-file-do-i-ne
 Terraria 3D is a Luma3DS plugin (a `.3gx` file). It contains no game files; you need
 your own copy of Terraria.
 
-## What's new in v0.7.0
+## What's new in v0.8.0
+
+- **World map memory fix.** The world map keeps 0.9 MB of pictures in the game's tightest
+  memory pool. Now that memory goes back to the game whenever the map is closed, and the
+  map redraws (nearest area first, about 2 s) when you open it. If memory is ever too short
+  to draw more of the map, it stays partly drawn instead of crashing. Menu: "Free world map
+  memory when closed" (on by default).
+- **Sort inventory and chests.** Hold A + D-pad Down (either order) with the inventory or
+  a chest open. Stacks merge, then items sort by type. The hotbar, coins and ammo stay put.
+- **Bigger stacks.** Everything stackable goes up to 9999. Coins stay at 100.
+- OLED colour modes are 18% gentler.
+
+## What was new in v0.7.0
 
 **Real layered 3D on Old 3DS.** Before, the whole picture sat at one depth (flat 3D). Now
 the right eye is drawn a second time, with each layer moved by its own amount. The sky and
@@ -47,8 +59,8 @@ move 1 MiB inside the game's memory to where the 3D buffers push a texture.
 
 ## Install
 
-1. Download `Terraria3D-Old3DS-v0.7.0.zip` from the
-   [Old 3DS release](https://github.com/mattvideoproductions/Terraria3D/releases/tag/o3ds-v0.7.0)
+1. Download `Terraria3D-Old3DS-v0.8.0.zip` from the
+   [Old 3DS release](https://github.com/mattvideoproductions/Terraria3D/releases/tag/o3ds-v0.8.0)
    and extract it to the root of your SD card. That puts `Terraria3D.3gx` at this path
    (replace the file if one is already there):
 
@@ -59,7 +71,7 @@ move 1 MiB inside the game's memory to where the 3D buffers push a texture.
    Keep **only one** `.3gx` file in that folder. Luma loads one plugin per game.
 2. Turn the plugin loader on: open the Rosalina menu with **L + D-pad Down + SELECT**,
    choose "Plugin loader" and set it to Enabled.
-3. Start Terraria. A green "Terraria 3D mod v0.7.0 (Old 3DS) loaded" notice appears.
+3. Start Terraria. A green "Terraria 3D mod v0.8.0 (Old 3DS) loaded" notice appears.
 4. Press **SELECT** for the mod menu.
 
 Don't put CTRPF menu backgrounds (`TopBackground.bmp`, `BottomBackground.bmp`) or menu

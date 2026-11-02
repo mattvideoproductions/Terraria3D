@@ -29,4 +29,22 @@ namespace t3d::inventory_tap
     // Plugin thread, every frame: writes the queued "inv tap:" log lines
     // (picked / placed / cancelled / ignored + reason) to the perf log.
     void    FlushLog();
+
+    // ---- shared with sort.cpp (sorting), added v0.9 ----
+    // Called on the game thread at the very end of every DSInventoryItemGrid
+    // Update (after the original, after this module's own tap handling), also
+    // while tap-to-move is switched off. One observer; null removes it.
+    // `grid` is the DSInventoryItemGrid being updated. Only an Install()
+    // that put the update hook in place will ever call it (Installed()).
+    using GridObserver = void (*)(void *grid);
+    void    SetGridObserver(GridObserver fn);
+
+    // Called on the plugin thread at the end of FlushLog() (so a module with
+    // game-thread queues needs no extra call in PollMenu). One callback.
+    void    SetPollCallback(void (*fn)());
+
+    // Game thread: true while this module holds an item in hand (its own tap
+    // carry, or a carry kept across a tab switch). The game's own carry/drag
+    // is read from the grid state (grid+0x48 != grid+0x40).
+    bool    CarryActive();
 }
