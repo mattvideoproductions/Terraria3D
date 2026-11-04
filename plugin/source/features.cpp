@@ -738,7 +738,11 @@ namespace t3d::features
                     const u32 item = player + kPlayerInventory
                                    + *reinterpret_cast<volatile s8 *>(player + kPlayerSelected) * 0x84;
                     const bool consumable = (U8(item + 0x75) & 0x20) != 0;   // tested at 0x441F1C
-                    if (kind == HeldKind::Tool || (kind == HeldKind::Other && !consumable))
+                    // Cursor style is full manual block breaking (Matt, v0.5.8):
+                    // tools only mine on ZR there, never from a C-stick push.
+                    // Spring keeps the auto-use. Weapons auto-fire in both.
+                    const bool toolAuto = kind == HeldKind::Tool && s_cstickStyle != kStyleCursor;
+                    if (toolAuto || (kind == HeldKind::Other && !consumable))
                     {
                         held |= kKeyY;
                         modUse = true;
@@ -1019,7 +1023,8 @@ namespace t3d::features
                                       "  go returns to the auto-cursor.\n"
                                       "Cursor: the stick moves the aim like a mouse\n"
                                       "  and it stays where you leave it (it hides\n"
-                                      "  while you walk). Tools mine that one spot.\n"
+                                      "  while you walk). Tools mine only on ZR\n"
+                                      "  (no auto-dig from a hard push).\n"
                                       "In play: ZL switches (New 3DS preset).\n"
                                       "Not the same as \"C-stick tool mode\".",
                                       kCstickStyleNames[s_cstickStyle == kStyleCursor]),
@@ -1353,7 +1358,8 @@ namespace t3d::features
         {
             s_styleNotify = false;
             const bool cursor = s_cstickStyle == kStyleCursor;
-            OSD::Notify(Utils::Format("C-stick style: %s%s", kCstickStyleShort[cursor ? 1 : 0],
+            OSD::Notify(Utils::Format("C-stick style: %s%s%s", kCstickStyleShort[cursor ? 1 : 0],
+                                      cursor ? " (manual mining: ZR)" : " (auto-dig)",
                                       s_cstickMode == kCstickOff ? " (aiming is off)" : ""));
             perf::Log(std::string("C-stick style (button): ") + kCstickStyleNames[cursor ? 1 : 0]);
         }

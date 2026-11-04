@@ -1,4 +1,4 @@
-# Terraria 3D mod v0.5.7: install guide
+# Terraria 3D mod v0.5.8: install guide
 
 Terraria 3D is a Luma3DS plugin (a `.3gx` file) that adds real stereoscopic 3D to
 Terraria on the Nintendo 3DS. This guide takes about five minutes.
@@ -49,7 +49,7 @@ notice and applies no patches, so nothing is broken, but nothing works either.
 ## Controls
 
 - **ZR**: use / mine / place at the C-stick aim point
-- **ZL**: switch the C-stick style (Spring / Cursor); a short notice names the style
+- **ZL**: switch the C-stick style. **Spring** (default) auto-digs with a tool on a hard push; **Cursor** holds the aim where you leave it and is full manual mining (tools only mine on ZR). A short notice names the style
 - **A**: interact and grappling hook (stock). "ZL = grapple" is still in the menu
   (ZL button, or the "New 3DS, ZL grapple" preset)
 - **Y**: stock behaviour (smart-cursor stock/break when the C-stick is centred)

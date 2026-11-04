@@ -26,7 +26,7 @@
 #endif
 
 #ifdef T3D_O3DS
-#ifdef T3D_TEST_SIM_LUMA_CHARGE
+#if defined(T3D_TEST_SIM_LUMA_CHARGE) || defined(T3D_TEST_LAYER_SOLO)
 #define T3D_VERSION_STR "0.8.0-TEST-EMULATOR-ONLY"   // never put this build on a console
 #elif defined(T3D_TEST_EXHEADER_FILE)
 #define T3D_VERSION_STR "0.8.0-TEST-EMULATOR-ONLY"   // exheader from an SD file, not Luma's loader
@@ -35,10 +35,10 @@
 #endif
 #define T3D_NAME        "Terraria 3D mod v" T3D_VERSION_STR " (Old 3DS)"
 #else
-#ifdef T3D_TEST_SIM_N3DS_CHARGE
-#define T3D_VERSION_STR "0.5.7-TEST-EMULATOR-ONLY"   // never put this build on a console
+#if defined(T3D_TEST_SIM_N3DS_CHARGE) || defined(T3D_TEST_LAYER_SOLO)
+#define T3D_VERSION_STR "0.5.8-TEST-EMULATOR-ONLY"   // never put this build on a console
 #else
-#define T3D_VERSION_STR "0.5.7"
+#define T3D_VERSION_STR "0.5.8"
 #endif
 #define T3D_NAME        "Terraria 3D mod v" T3D_VERSION_STR
 #endif
@@ -452,7 +452,7 @@ namespace CTRPluginFramework
             "Terraria 3D mod v" T3D_VERSION_STR " for Old 3DS\n"
             "Stereo 3D, 30 fps lock, 2x zoom, cheats and creative\nmode for Terraria 3DS USA v5.6.0.");
 #else
-        PluginMenu *menu = new PluginMenu("Terraria 3D mod", 0, 5, 7,
+        PluginMenu *menu = new PluginMenu("Terraria 3D mod", 0, 5, 8,
             "Terraria 3D mod v" T3D_VERSION_STR "\n"
             "Stereo 3D, 2x zoom, cheats and creative mode\nfor Terraria 3DS USA v5.6.0.");
 #endif
