@@ -1,5 +1,7 @@
 # Terraria 3D (v0.5.7 New 3DS, v0.8.0 Old 3DS)
 
+> 🎬 **Watch it in action:** [Claude Reverse Engineered Two 3DS Games to Add Real 3D](https://youtu.be/o5iRKvXZEcY) (YouTube)
+
 A Luma3DS 3GX plugin that adds real per-layer stereoscopic 3D to Terraria on the
 Nintendo 3DS. There are two builds: one for the New 3DS and one for the Old 3DS.
 
