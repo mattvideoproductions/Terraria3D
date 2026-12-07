@@ -1,6 +1,16 @@
 #pragma once
 #include <3ds/types.h>
 
+namespace t3d::region
+{
+    constexpr u64 kUsaTitleId = 0x000400000016A900ULL;
+
+    bool IsSupportedTitle(u64 titleId);
+    const char *BuildName(u64 titleId);
+    u32 ExheaderCrc(u64 titleId);
+    u32 TextPageCrc(u64 titleId, u32 pageIndex);
+}
+
 namespace t3d::paths
 {
     // Called before EarlyBoot and any boot-time SD access.

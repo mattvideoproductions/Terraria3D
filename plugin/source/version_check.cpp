@@ -1,4 +1,5 @@
 #include "version_check.hpp"
+#include "region.hpp"
 #include "game_layout.hpp"
 #include "memory.hpp"
 #include "text_page_crcs.hpp"
@@ -44,7 +45,7 @@ namespace t3d::version
         return false;
     }
 
-    // Compare every 4 KiB page of .text against the v5.6.0 table. The plugin
+    // Compare every 4 KiB page of .text against the running region's table. The plugin
     // loader / CTRPF / emulators hook a few system-call stubs before we run
     // (hardware: 1 word; Azahar: 4 words), so a handful of "foreign" pages is
     // tolerated - but never a page that contains one of our own patch sites.
@@ -59,7 +60,7 @@ namespace t3d::version
             const u32 page = kTextStart + i * kTextPageSize;
             const u32 len = (page + kTextPageSize > kTextEnd) ? kTextEnd - page : kTextPageSize;
             const u32 crc = ~Crc32Update(0xFFFFFFFFu, reinterpret_cast<const u8 *>(page), len);
-            if (crc == kTextPageCrc[i])
+            if (crc == region::TextPageCrc(Process::GetTitleID(), i))
                 continue;
             if (!s_badAddr)
                 s_badAddr = page;
@@ -77,9 +78,10 @@ namespace t3d::version
         using namespace t3d::game;
         mem::SetPatchingAllowed(false);
         s_badAddr = 0;
+
         s_foreignPages = 0;
 
-        if (Process::GetTitleID() != kTitleId)
+        if (!region::IsSupportedTitle(Process::GetTitleID()))
             return s_status = Status::WrongTitle;
 
         // Cheap check first: a handful of build-specific words.

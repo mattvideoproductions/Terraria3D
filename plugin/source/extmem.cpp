@@ -31,9 +31,6 @@ namespace t3d::o3ds::extmem
         constexpr u32 kOffFlag0   = 0x20E;      // affinity mask (low nibble) + Old 3DS system mode (high nibble)
         constexpr u32 kOffPrio    = 0x20F;
         constexpr u32 kOffText    = 0x10;       // text segment address (SCI)
-        constexpr u64 kTitleId    = 0x000400000016A900ull;
-        // CRC32 of the v5.6.0 update's exheader (system mode normalised to 0).
-        constexpr u32 kKnownCrc   = 0x3E646FC6;
         constexpr u32 kLoaderCmdGetLastAppInfo = 0x102;     // Luma custom command
         constexpr u32 kErrUnknownCmd = 0xD900182F;          // stock loader, unknown command
 
@@ -129,12 +126,12 @@ namespace t3d::o3ds::extmem
 #endif
         }
 
-        // The exheader must be exactly Terraria USA v5.6.0's (only the
+        // The exheader must match the running region and update (only the
         // system-mode nibble may differ), or we refuse to touch anything.
         bool Validate(std::string &err)
         {
             const u64 tid = RdLe<u64>(s_info + kOffTitle);
-            if (tid != kTitleId)
+            if (!region::IsSupportedTitle(tid) || tid != Process::GetTitleID())
                 return Fail(err, Utils::Format("not Terraria (title %08lX%08lX)", static_cast<u32>(tid >> 32), static_cast<u32>(tid)));
             const u8 f1 = s_info[kOffFlag1], f2 = s_info[kOffFlag2], f0 = s_info[kOffFlag0], pr = s_info[kOffPrio];
             const u8 mode = f0 >> 4;
@@ -146,9 +143,9 @@ namespace t3d::o3ds::extmem
             s_info[kOffFlag0] = 0x04;               // compare as the stock (mode 0) header
             const u32 crc = Crc32(s_info, kInfoSize);
             s_info[kOffFlag0] = f0;
-            if (crc != kKnownCrc)
-                return Fail(err, Utils::Format("not Terraria v5.6.0 (exheader CRC %08lX)", crc));
-            Log(Utils::Format("running exheader ok: v5.6.0, system mode %u, CRC %08lX", mode, crc));
+            if (crc != region::ExheaderCrc(tid))
+                return Fail(err, Utils::Format("not %s (exheader CRC %08lX)", region::BuildName(tid), crc));
+            Log(Utils::Format("running exheader ok: %s, system mode %u, CRC %08lX", region::BuildName(tid), mode, crc));
             return true;
         }
 
