@@ -25,19 +25,24 @@ The mod contains no game files. You need your own legally owned copy of Terraria
   The plugin loader is built into Luma3DS, so nothing else is needed.
   - This guide is for the New 3DS. On an Old 3DS, Old 3DS XL or 2DS, follow
     [INSTALL_OLD_3DS.md](INSTALL_OLD_3DS.md) instead.
-- **Terraria, USA version** (title ID `000400000016A900`), updated to **v5.6.0**
-  (the latest update).
+- **Terraria USA** (`000400000016A900`), update **v5.6.0**, or
+  **Europe/Australia** (`000400000016A600`), update **v6.6.0**.
 
 Other regions or versions are refused by the plugin's version check. It shows a red
 notice and applies no patches, so nothing is broken, but nothing works either.
 
 ## Install
 
+Use `<title ID>` = `000400000016A900` for USA or `000400000016A600` for
+Europe/Australia in every path below. EUR/Australia requires a
+[build from this source](plugin/BUILDING.md); the existing release downloads
+are USA-only.
+
 1. Copy `Terraria3D.3gx` to this exact path on your SD card, creating any missing
    folders:
 
    ```
-   SD:/luma/plugins/000400000016A900/Terraria3D.3gx
+   SD:/luma/plugins/<title ID>/Terraria3D.3gx
    ```
 
 2. Enable the plugin loader. Open the Rosalina menu with
@@ -101,22 +106,25 @@ example, a Japanese console. For English text and correct behaviour:
    USA EN
    ```
 
+For a EUR/Australia copy, use `SD:/luma/titles/000400000016A600/locale.txt`
+containing `EUR EN` instead.
+
 Do **not** region-change the console's firmware. It is not needed and it is risky.
 
 ## Troubleshooting
 
 - **No green notice at startup**: the plugin loader is off, or the file is in the
   wrong folder. Re-check the path above, including the title ID folder.
-- **Red "unsupported version" notice**: update Terraria to v5.6.0 (USA version).
+- **Red "unsupported version" notice**: install update v5.6.0 (USA) or v6.6.0 (EUR/Australia).
 - **Eye strain or double vision**: lower the 3D slider, or choose the **Builder**
   depth preset (shallow and precise).
-- **Crash**: please send us `SD:/luma/plugins/000400000016A900/t3d_log.txt` and any
+- **Crash**: please send us `SD:/luma/plugins/<title ID>/t3d_log.txt` and any
   `SD:/luma/dumps/arm11/*.dmp` files, along with what you were doing.
 
 ## Log file
 
 The plugin writes a performance log, one line per second, to
-`SD:/luma/plugins/000400000016A900/t3d_log.txt`. Turn it off in the mod menu under
+`SD:/luma/plugins/<title ID>/t3d_log.txt`. Turn it off in the mod menu under
 Performance ("Log performance to SD").
 
 ## Credits

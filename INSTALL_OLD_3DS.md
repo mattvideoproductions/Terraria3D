@@ -55,17 +55,24 @@ move 1 MiB inside the game's memory to where the 3D buffers push a texture.
 ## Requirements
 
 - An Old 3DS / Old 3DS XL / 2DS with custom firmware: **Luma3DS v13.0 or newer**.
-- **Terraria, USA version** (title ID `000400000016A900`), updated to **v5.6.0**.
+- **Terraria USA** (`000400000016A900`), update **v5.6.0**, or
+  **Europe/Australia** (`000400000016A600`), update **v6.6.0**.
 
 ## Install
 
-1. Download `Terraria3D-Old3DS-v0.8.0.zip` from the
-   [Old 3DS release](https://github.com/mattvideoproductions/Terraria3D/releases/tag/o3ds-v0.8.0)
-   and extract it to the root of your SD card. That puts `Terraria3D.3gx` at this path
+Use `<title ID>` = `000400000016A900` for USA or `000400000016A600` for
+Europe/Australia in every path below. EUR/Australia requires a
+[build from this source](plugin/BUILDING.md); the existing release downloads
+are USA-only.
+
+1. For USA, download `Terraria3D-Old3DS-v0.8.0.zip` from the
+   [Old 3DS release](https://github.com/mattvideoproductions/Terraria3D/releases/tag/o3ds-v0.8.0).
+   For EUR/Australia, build the `o3ds` target from this source and rename
+   `Terraria3D-o3ds.3gx` to `Terraria3D.3gx`. Put it at this path
    (replace the file if one is already there):
 
    ```
-   SD:/luma/plugins/000400000016A900/Terraria3D.3gx
+   SD:/luma/plugins/<title ID>/Terraria3D.3gx
    ```
 
    Keep **only one** `.3gx` file in that folder. Luma loads one plugin per game.
@@ -83,7 +90,7 @@ them.
 If you never use 3D, or the game still runs out of memory, create an empty file named
 
 ```
-SD:/luma/plugins/000400000016A900/t3d_no3d.txt
+SD:/luma/plugins/<title ID>/t3d_no3d.txt
 ```
 
 With that file there, the plugin reserves no 3D memory and leaves the game's memory as
@@ -96,13 +103,15 @@ A console from another region (for example a Japanese Old 3DS running the USA ga
 works with Luma's game patching:
 
 1. Hold SELECT at boot and enable **"Enable game patching"**.
-2. Put a file `SD:/luma/titles/000400000016A900/locale.txt` containing `USA EN`.
+2. For a USA copy, put `USA EN` in `SD:/luma/titles/000400000016A900/locale.txt`.
+   For a EUR/Australia copy, use `EUR EN` in
+   `SD:/luma/titles/000400000016A600/locale.txt`.
 
 Don't region-change the console itself.
 
 ## Log file
 
-The plugin writes `SD:/luma/plugins/000400000016A900/t3d_log.txt`. Lines go to the card
+The plugin writes `SD:/luma/plugins/<title ID>/t3d_log.txt`. Lines go to the card
 straight away for the first 60 seconds after boot, then every few seconds. If the game
 crashes, the plugin writes a last "PANIC" line with the game's memory state. Above 2 MiB
 the file moves to `t3d_log_old.txt`. Both builds use the same file name.
@@ -114,7 +123,7 @@ Delete `Terraria3D.3gx`, or turn the plugin loader off in Rosalina.
 ## Troubleshooting
 
 - **No green notice**: the plugin loader is off, or the file is in the wrong folder.
-- **Red "unsupported version" notice**: update Terraria to v5.6.0 (USA).
+- **Red "unsupported version" notice**: install update v5.6.0 (USA) or v6.6.0 (EUR/Australia).
 - **Luma says plugin memory couldn't be allocated / reboot needed**: reboot the console
   and start Terraria first, before other apps.
 - **Crash**: send `t3d_log.txt`, `t3d_log_old.txt` and any `SD:/luma/dumps/arm11/*.dmp`.

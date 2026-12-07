@@ -1,3 +1,4 @@
+#include "region.hpp"
 #include "perf.hpp"
 
 #include <CTRPluginFramework.hpp>
@@ -14,7 +15,6 @@ namespace t3d::perf
     {
         constexpr double kTicksPerMs = 268111.856;   // SYSCLOCK_ARM11 / 1000
         constexpr u32    kWindowFrames = 60;
-        constexpr const char *kLogPath = "/luma/plugins/000400000016A900/t3d_log.txt";
 
         // Accumulators (game thread only)
         u64 s_frameStart = 0, s_lastFrameStart = 0;
@@ -46,7 +46,6 @@ namespace t3d::perf
         // Old 3DS: one SD write every ~5 s instead of every second (the
         // file open/append/close costs more on the slower CPU), and the log
         // rotates at boot (LESSONS: caps must rotate, not stop).
-        constexpr const char *kLogOldPath = "/luma/plugins/000400000016A900/t3d_log_old.txt";
         constexpr u32 kRotateBytes = 2u * 1024u * 1024u;
         std::string s_buf;
         bool  s_rotated = false;
@@ -58,15 +57,15 @@ namespace t3d::perf
         {
             s_rotated = true;
             File f;
-            if (File::Open(f, kLogPath, File::READ) != File::SUCCESS)
+            if (File::Open(f, paths::Log, File::READ) != File::SUCCESS)
                 return;
             const u64 size = f.GetSize();
             f.Close();
             s_fileBytes = size;
             if (size < kRotateBytes)
                 return;
-            File::Remove(kLogOldPath);
-            File::Rename(kLogPath, kLogOldPath);
+            File::Remove(paths::OldLog);
+            File::Rename(paths::Log, paths::OldLog);
             s_fileBytes = 0;
         }
 
@@ -76,7 +75,7 @@ namespace t3d::perf
                 return;
             const u64 t0 = svcGetSystemTick();
             File f;
-            if (File::Open(f, kLogPath, File::WRITE | File::CREATE | File::APPEND) == File::SUCCESS)
+            if (File::Open(f, paths::Log, File::WRITE | File::CREATE | File::APPEND) == File::SUCCESS)
             {
                 f.Write(s_buf.data(), s_buf.size());
                 f.Close();
@@ -87,8 +86,8 @@ namespace t3d::perf
             if (s_fileBytes >= kRotateBytes)
             {
                 // Over the cap mid-session: rotate now (never just stop).
-                File::Remove(kLogOldPath);
-                File::Rename(kLogPath, kLogOldPath);
+                File::Remove(paths::OldLog);
+                File::Rename(paths::Log, paths::OldLog);
                 s_fileBytes = 0;
             }
             s_flushMs = static_cast<float>((s_lastFlush - t0) / kTicksPerMs);
@@ -111,7 +110,6 @@ namespace t3d::perf
 #else
         // New 3DS (v0.5.6): rotate once at boot when the log is over 2 MiB
         // (it grew to 3.6 MiB across sessions on Matt's card).
-        constexpr const char *kLogOldPath = "/luma/plugins/000400000016A900/t3d_log_old.txt";
         constexpr u64 kRotateBytes = 2u * 1024u * 1024u;
         bool s_rotated = false;
 
@@ -121,19 +119,19 @@ namespace t3d::perf
             {
                 s_rotated = true;
                 File r;
-                if (File::Open(r, kLogPath, File::READ) == File::SUCCESS)
+                if (File::Open(r, paths::Log, File::READ) == File::SUCCESS)
                 {
                     const u64 size = r.GetSize();
                     r.Close();
                     if (size > kRotateBytes)
                     {
-                        File::Remove(kLogOldPath);
-                        File::Rename(kLogPath, kLogOldPath);
+                        File::Remove(paths::OldLog);
+                        File::Rename(paths::Log, paths::OldLog);
                     }
                 }
             }
             File f;
-            if (File::Open(f, kLogPath, File::WRITE | File::CREATE | File::APPEND) != File::SUCCESS)
+            if (File::Open(f, paths::Log, File::WRITE | File::CREATE | File::APPEND) != File::SUCCESS)
                 return;
             f.WriteLine(line);
             f.Close();
@@ -285,7 +283,7 @@ namespace t3d::perf
         Log(SummaryLine() + " | " + DetailLine() + " | " + DrawLine() + " | " + context);
     }
 
-    const char *LogPath() { return kLogPath; }
+    const char *LogPath() { return paths::Log; }
 #ifndef T3D_O3DS
     void PanicWrite(const char *line)
     {
@@ -293,7 +291,7 @@ namespace t3d::perf
         static char ts[24];
         snprintf(ts, sizeof(ts), "[%8.2f] ", Seconds());
         File f;
-        if (File::Open(f, kLogPath, File::WRITE | File::CREATE | File::APPEND) != File::SUCCESS)
+        if (File::Open(f, paths::Log, File::WRITE | File::CREATE | File::APPEND) != File::SUCCESS)
             return;
         f.Write(ts, strlen(ts));
         f.Write(line, strlen(line));
@@ -314,7 +312,7 @@ namespace t3d::perf
         static char ts[24];
         snprintf(ts, sizeof(ts), "[%8.2f] ", Seconds());
         File f;
-        if (File::Open(f, kLogPath, File::WRITE | File::CREATE | File::APPEND) != File::SUCCESS)
+        if (File::Open(f, paths::Log, File::WRITE | File::CREATE | File::APPEND) != File::SUCCESS)
             return;
         f.Write(ts, strlen(ts));
         f.Write(line, strlen(line));

@@ -54,11 +54,16 @@ Sorting, bigger stacks and the map fix are in both builds.
 ## Requirements
 
 - Any 3DS or 2DS with Luma3DS v13.0 or newer (pick the right build above)
-- Terraria, USA version (`000400000016A900`), updated to v5.6.0
+- Terraria USA (`000400000016A900`), update v5.6.0, or Europe/Australia
+  (`000400000016A600`), update v6.6.0
+
+EUR/Australia support requires a [build from this source](plugin/BUILDING.md);
+the existing v0.5.8 / v0.8.0 release downloads support USA only.
+Use folder `000400000016A900` for USA or `000400000016A600` for EUR/Australia.
 
 ## Quick install (New 3DS)
 
-1. Copy `Terraria3D.3gx` to `SD:/luma/plugins/000400000016A900/Terraria3D.3gx`.
+1. Copy `Terraria3D.3gx` to `SD:/luma/plugins/<title ID>/Terraria3D.3gx`.
 2. In the Rosalina menu (L + D-pad Down + SELECT), set "Plugin loader" to Enabled.
 3. Launch Terraria, then press SELECT for the mod menu.
 

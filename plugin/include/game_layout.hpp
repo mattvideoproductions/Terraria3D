@@ -1,13 +1,13 @@
 #pragma once
-// Memory layout + identification constants for the one supported game build:
+// Shared memory layout + signature words for the supported game builds:
 //   Terraria (USA) 000400000016A900, update v5.6.0 (0004000E0016A900)
+//   Terraria (EUR/Australia) 000400000016A600, update v6.6.0
+// Region-specific CRCs and title selection live in region.cpp.
 // Values taken from extracted/update/content0/exheader.bin + exefs/code.bin.
 #include <3ds/types.h>
 
 namespace t3d::game
 {
-    constexpr u64 kTitleId      = 0x000400000016A900ULL;
-
     // code.bin segments (exheader SCI), mapped flat at 0x100000
     constexpr u32 kTextStart    = 0x00100000;
     constexpr u32 kTextSize     = 0x004C0BBC;

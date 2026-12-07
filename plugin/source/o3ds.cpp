@@ -1,3 +1,4 @@
+#include "region.hpp"
 // Old 3DS build only: frame pacing, cave detector, pacing / memory telemetry.
 // See o3ds.hpp and notes/o3ds.md.
 #include "o3ds.hpp"
@@ -392,7 +393,6 @@ namespace t3d::o3ds
         u32  s_devSize = kDevSizeBase;                  // device heap size chosen by PatchGameMemory
         const char *s_noStereoReason = nullptr;
         // Present on the SD card = no 3D, the game keeps its whole memory.
-        constexpr const char *kNo3dFile = "/luma/plugins/000400000016A900/t3d_no3d.txt";
         bool s_ctrpfHeapShrunk = false;
         u32  s_ctrpfHeapOld = 0, s_ctrpfHeapNew = 0;
 
@@ -585,7 +585,7 @@ namespace t3d::o3ds
         // player opted out of 3D with the SD file: the game keeps that MiB.
         u8 not2ds = 1;
         const bool is2ds = R_SUCCEEDED(CFGU_GetModelNintendo2DS(&not2ds)) && not2ds == 0;
-        const bool optOut = File::Exists(kNo3dFile) == 1;
+        const bool optOut = File::Exists(paths::No3d) == 1;
         // v0.8.0: in the 80 / 72 MB modes the device heap gets 4 MiB more.
         const bool ext = static_cast<u32>(osGetMemRegionSize(MEMREGION_APPLICATION)) >= kExtMemMinRegion;
         if (is2ds || optOut)

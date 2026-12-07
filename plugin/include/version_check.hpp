@@ -7,7 +7,7 @@ namespace t3d::version
     {
         NotChecked,
         Ok,
-        WrongTitle,      // not Terraria USA
+        WrongTitle,      // not Terraria USA or EUR/Australia
         WrongSignature,  // instruction / literal words differ -> other update
         WrongCrc,        // too many changed .text pages, or one of our patch pages changed
     };
