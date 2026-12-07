@@ -77,6 +77,7 @@ namespace t3d::version
         using namespace t3d::game;
         mem::SetPatchingAllowed(false);
         s_badAddr = 0;
+        s_foreignPages = 0;
 
         if (Process::GetTitleID() != kTitleId)
             return s_status = Status::WrongTitle;
