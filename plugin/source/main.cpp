@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "extmem.hpp"
+#include "region.hpp"
 #include "features.hpp"
 #include "game_layout.hpp"
 #include "hooks.hpp"
@@ -52,6 +53,7 @@ namespace CTRPluginFramework
     void PatchProcess(FwkSettings &settings)
     {
         settings.WaitTimeToBoot = Seconds(3);
+        t3d::paths::Initialize(Process::GetTitleID());
 #ifdef T3D_O3DS
         // Before anything touches CTRPF's System::Heap (v0.6.1 memory fix).
         t3d::o3ds::EarlyBoot(settings);
@@ -355,8 +357,7 @@ namespace CTRPluginFramework
                 MessageBox("Extended memory",
                            std::string(choice == 2 ? "Switched off." : "Saved.") +
                            " Save, then close Terraria (HOME, then Close)\nand start it again.\n\n"
-                           "If Terraria ever fails to start, delete\n"
-                           "SD:/luma/titles/000400000016A900/exheader.bin")();
+                           "If Terraria ever fails to start, delete\nSD:" + t3d::paths::Exheader)();
             else
                 MessageBox("Extended memory", "Not done: " + err)();
         }
@@ -614,7 +615,7 @@ namespace CTRPluginFramework
                                                  "Average/minimum FPS, top-screen CPU time and 3D cost (1 s windows)."));
         perfFolder->Append(e_slider = new MenuEntry("Show 3D slider value", NoOp, "Bottom screen."));
         perfFolder->Append(e_perfLog = new MenuEntry("Log performance to SD", NoOp,
-                                                     "Appends one line per second to\n/luma/plugins/000400000016A900/t3d_log.txt"));
+                                                     std::string("Appends performance samples to\n") + t3d::paths::Log));
         e_perfLog->Enable();
         perfFolder->Append(e_bgCull = new MenuEntry("Cave backdrop culling (faster)", NoOp,
                                                     "Skips cave background pieces that solid blocks cover\n"

@@ -66,7 +66,7 @@ namespace t3d::perf
     std::string DetailLine();
     std::string DrawLine();             // per-layer top-screen draw times           // "upd 3.1x1.0 lit 0.4/w0.0 job 4.0c1x20 bot 1.2 gpu 0.0 vs 2.0"
 
-    // Plugin thread: appends to /luma/plugins/000400000016A900/t3d_log.txt
+    // Plugin thread: appends to /luma/plugins/<title ID>/t3d_log.txt
     void    Log(const std::string &line);    // event line (timestamped)
     void    LogWindowIfNew(const std::string &context); // one line per window
     const char *LogPath();

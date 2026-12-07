@@ -1,3 +1,4 @@
+#include "region.hpp"
 // Old 3DS build only: extended-memory exheader.bin writer. See extmem.hpp.
 #include "extmem.hpp"
 
@@ -17,9 +18,6 @@ namespace t3d::o3ds::extmem
 {
     namespace
     {
-        constexpr const char *kDir     = "/luma/titles/000400000016A900";
-        constexpr const char *kFile    = "/luma/titles/000400000016A900/exheader.bin";
-        constexpr const char *kTmp     = "/luma/titles/000400000016A900/exheader.tmp";
 #ifdef T3D_TEST_EXHEADER_FILE
         // EMULATOR TEST BUILDS ONLY: Azahar has no Luma loader, so the
         // "running exheader" comes from a file the tester put on the SD.
@@ -156,8 +154,8 @@ namespace t3d::o3ds::extmem
 
         void RemoveTmp()
         {
-            if (File::Exists(kTmp) == 1)
-                Log(Utils::Format("removed %s (%d)", kTmp, File::Remove(kTmp)));
+            if (File::Exists(paths::ExheaderTmp) == 1)
+                Log(Utils::Format("removed %s (%d)", paths::ExheaderTmp, File::Remove(paths::ExheaderTmp)));
         }
 
         bool EnsureDir(const char *path)
@@ -191,7 +189,7 @@ namespace t3d::o3ds::extmem
             return false;
         s_info[kOffFlag0] = static_cast<u8>((mode << 4) | 0x04);
 
-        if (!EnsureDir("/luma/titles") || !EnsureDir(kDir))
+        if (!EnsureDir("/luma/titles") || !EnsureDir(paths::TitleDir))
             return Fail(err, "cannot create /luma/titles on the SD card");
 
         // exheader.tmp first, verified, then renamed: Luma svcBreaks on any
@@ -200,7 +198,7 @@ namespace t3d::o3ds::extmem
         RemoveTmp();
         {
             File f;
-            int rc = File::Open(f, kTmp, File::WRITE | File::CREATE | File::TRUNCATE);
+            int rc = File::Open(f, paths::ExheaderTmp, File::WRITE | File::CREATE | File::TRUNCATE);
             if (rc != File::SUCCESS)
                 return Fail(err, Utils::Format("cannot create exheader.tmp (%d)", rc));
             rc = f.Write(s_info, kInfoSize);
@@ -215,7 +213,7 @@ namespace t3d::o3ds::extmem
         Log("tmp file written");
         {
             File f;
-            bool ok = File::Open(f, kTmp, File::READ) == File::SUCCESS && f.GetSize() == kInfoSize
+            bool ok = File::Open(f, paths::ExheaderTmp, File::READ) == File::SUCCESS && f.GetSize() == kInfoSize
                    && f.Read(s_check, kInfoSize) == File::SUCCESS && memcmp(s_check, s_info, kInfoSize) == 0;
             f.Close();
             if (!ok)
@@ -225,16 +223,16 @@ namespace t3d::o3ds::extmem
             }
         }
         Log("tmp file verified");
-        if (File::Exists(kFile) == 1)
-            Log(Utils::Format("removed old exheader.bin (%d)", File::Remove(kFile)));
-        const int rn = File::Rename(kTmp, kFile);
+        if (File::Exists(paths::Exheader) == 1)
+            Log(Utils::Format("removed old exheader.bin (%d)", File::Remove(paths::Exheader)));
+        const int rn = File::Rename(paths::ExheaderTmp, paths::Exheader);
         Log(Utils::Format("rename tmp -> exheader.bin: %d", rn));
         const int fm = FileMode();
         if (rn != File::SUCCESS || fm != mode)
         {
             RemoveTmp();
-            if (File::Exists(kFile) == 1)
-                File::Remove(kFile);        // never leave a wrong or wrong-sized file behind
+            if (File::Exists(paths::Exheader) == 1)
+                File::Remove(paths::Exheader);        // never leave a wrong or wrong-sized file behind
             return Fail(err, Utils::Format("could not install exheader.bin (rename %d, file mode %d); "
                                            "extended memory is now OFF", rn, fm));
         }
@@ -247,13 +245,13 @@ namespace t3d::o3ds::extmem
         err.clear();
         Log("disable");
         // Remove unconditionally: File::Exists() also says "no" on SD errors.
-        const int rc1 = File::Remove(kFile);
+        const int rc1 = File::Remove(paths::Exheader);
         Log(Utils::Format("remove exheader.bin: %d", rc1));
         RemoveTmp();
         // Gone only if it can no longer be opened (a failed open could also
         // be an SD error, so trust a successful remove or a clean "absent").
         File f;
-        const bool stillThere = File::Open(f, kFile, File::READ) == File::SUCCESS;
+        const bool stillThere = File::Open(f, paths::Exheader, File::READ) == File::SUCCESS;
         f.Close();
         if (stillThere)
             return Fail(err, Utils::Format("could not delete exheader.bin (%d)", rc1));
@@ -262,10 +260,10 @@ namespace t3d::o3ds::extmem
 
     int FileMode()
     {
-        if (File::Exists(kFile) != 1)
+        if (File::Exists(paths::Exheader) != 1)
             return -1;
         File f;
-        if (File::Open(f, kFile, File::READ) != File::SUCCESS)
+        if (File::Open(f, paths::Exheader, File::READ) != File::SUCCESS)
             return -2;
         const u64 size = f.GetSize();
         if (size != 0x400 && size != 0x800)

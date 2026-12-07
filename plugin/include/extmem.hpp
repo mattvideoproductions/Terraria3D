@@ -1,7 +1,7 @@
 #pragma once
 // Old 3DS build only (T3D_O3DS). "Extended memory" mode (v0.8.0): notes/memory_modes_research.md.
 //
-// Luma's loader reads /luma/titles/000400000016A900/exheader.bin (needs
+// Luma's loader reads /luma/titles/<title ID>/exheader.bin (needs
 // "Enable game patching") in place of the title's own ExHeader_Info. This
 // module writes that file from the RUNNING game's exheader (Luma's custom
 // Loader command 0x102) with one nibble changed: Old 3DS system mode 3
