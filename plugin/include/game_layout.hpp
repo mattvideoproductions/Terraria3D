@@ -1,6 +1,7 @@
 #pragma once
 // Shared memory layout + signature words for the supported game builds:
 //   Terraria (USA) 000400000016A900, update v5.6.0 (0004000E0016A900)
+//   Terraria (EUR/Australia) 000400000016A600, update v6.6.0
 // Region-specific CRCs and title selection live in region.cpp.
 // Values taken from extracted/update/content0/exheader.bin + exefs/code.bin.
 #include <3ds/types.h>

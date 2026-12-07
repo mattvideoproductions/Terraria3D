@@ -6,18 +6,20 @@ namespace t3d::region
 {
     bool IsSupportedTitle(u64 titleId)
     {
-        return titleId == kUsaTitleId;
+        return titleId == kUsaTitleId || titleId == kEurTitleId;
     }
 
     const char *BuildName(u64 titleId)
     {
         if (titleId == kUsaTitleId) return "USA v5.6.0";
+        if (titleId == kEurTitleId) return "EUR/Australia v6.6.0";
         return "unsupported title";
     }
 
     u32 ExheaderCrc(u64 titleId)
     {
         if (titleId == kUsaTitleId) return 0x3E646FC6;
+        if (titleId == kEurTitleId) return 0xD021D57B;
         return 0;
     }
 
@@ -25,6 +27,18 @@ namespace t3d::region
     {
         if (!IsSupportedTitle(titleId) || pageIndex >= game::kTextPageCount)
             return 0;
+        // EUR v6.6.0 has the same layout and 1,214 identical .text pages.
+        // Keep strict checks for its three differing pages, including the
+        // protected SpriteBatch page; do not treat these as loader changes.
+        if (titleId == kEurTitleId)
+        {
+            switch (pageIndex)
+            {
+                case 0x00F: return 0x28FA762F; // 0x0010F000
+                case 0x2A7: return 0x9E98C61C; // 0x003A7000
+                case 0x2A8: return 0x7E65C4C8; // 0x003A8000
+            }
+        }
         return game::kTextPageCrc[pageIndex];
     }
 }

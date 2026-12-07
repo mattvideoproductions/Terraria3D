@@ -4,6 +4,7 @@
 namespace t3d::region
 {
     constexpr u64 kUsaTitleId = 0x000400000016A900ULL;
+    constexpr u64 kEurTitleId = 0x000400000016A600ULL;
 
     bool IsSupportedTitle(u64 titleId);
     const char *BuildName(u64 titleId);

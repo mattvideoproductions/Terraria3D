@@ -112,8 +112,9 @@ namespace t3d::version
         switch (s)
         {
             case Status::NotChecked:     return "not checked";
-            case Status::Ok:             return "OK (USA v5.6.0)";
-            case Status::WrongTitle:     return "wrong title (not Terraria USA)";
+            case Status::Ok:             return Process::GetTitleID() == region::kEurTitleId
+                                               ? "OK (EUR/Australia v6.6.0)" : "OK (USA v5.6.0)";
+            case Status::WrongTitle:     return "wrong title (not Terraria USA/EUR)";
             case Status::WrongSignature: return "unsupported update version";
             case Status::WrongCrc:       return "code.bin modified / unknown build";
         }

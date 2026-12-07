@@ -451,11 +451,11 @@ namespace CTRPluginFramework
 #ifdef T3D_O3DS
         PluginMenu *menu = new PluginMenu("Terraria 3D mod (Old 3DS)", 0, 8, 0,
             "Terraria 3D mod v" T3D_VERSION_STR " for Old 3DS\n"
-            "Stereo 3D, 30 fps lock, 2x zoom, cheats and creative\nmode for Terraria 3DS USA v5.6.0.");
+            "Stereo 3D, 30 fps lock, 2x zoom, cheats and creative\nmode for Terraria USA v5.6.0 / EUR v6.6.0.");
 #else
         PluginMenu *menu = new PluginMenu("Terraria 3D mod", 0, 5, 8,
             "Terraria 3D mod v" T3D_VERSION_STR "\n"
-            "Stereo 3D, 2x zoom, cheats and creative mode\nfor Terraria 3DS USA v5.6.0.");
+            "Stereo 3D, 2x zoom, cheats and creative mode\nfor Terraria USA v5.6.0 / EUR v6.6.0.");
 #endif
         menu->SynchronizeWithFrame(true);
         menu->OnOpening = []() -> bool

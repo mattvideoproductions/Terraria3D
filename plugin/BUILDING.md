@@ -23,7 +23,10 @@ Build:
 
 devkitPro's make rules break on paths containing spaces, so `build.sh` builds through
 a space-free directory junction. Output: `Terraria3D.3gx`, which goes to
-`SD:/luma/plugins/000400000016A900/`.
+`SD:/luma/plugins/000400000016A900/` (USA v5.6.0) or
+`SD:/luma/plugins/000400000016A600/` (EUR/Australia v6.6.0).
+Both regions use the same binary for each console model. Existing release
+binaries predate EUR/Australia support; rebuild from this source.
 
 Old 3DS build: `./build.ps1 o3ds` (or `./build.sh o3ds`). It compiles the same source
 with `-DT3D_O3DS=1` and `Terraria3D-o3ds.plgInfo` (2 MiB plugin memory) into

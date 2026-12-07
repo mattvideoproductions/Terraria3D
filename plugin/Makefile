@@ -1,5 +1,5 @@
 #---------------------------------------------------------------------------------
-# Terraria3D.3gx - Luma3DS game plugin for Terraria 3DS (US, 000400000016A900, v5.6.0)
+# Terraria3D.3gx - Luma3DS game plugin for Terraria 3DS (USA v5.6.0 / EUR-Australia v6.6.0)
 #
 # Built against CTRPluginFramework (libctrpf) + 3gxtool, both kept OUTSIDE
 # C:\devkitPro under  <projects>/toolchain/  (see BUILDING.md).
